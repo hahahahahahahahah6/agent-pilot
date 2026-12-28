@@ -1,1 +1,19 @@
-{"_comment":"Copy to config.json and edit. Subscription quotas have no official API, so you maintain these by hand: pct_remaining is your best reading, reset_at is ISO 8601 with timezone offset (or null). config.json is gitignored.","subscriptions":[{"name":"Claude","note":"example value","pct_remaining":18,"plan":"Max","reset_at":null},{"name":"Codex / OpenAI","note":"example value","pct_remaining":58,"plan":"Pro","reset_at":null},{"name":"Cursor","note":"example value","pct_remaining":17,"plan":"Pro","reset_at":null},{"name":"Antigravity","note":"example value","pct_remaining":24,"plan":"Free","reset_at":null}]}
+{
+  "_comment": "Copy to config.json and edit. Subscription quotas have no official API, so you maintain these by hand: pct_remaining is your best reading, reset_at is ISO 8601 with timezone offset (or null). config.json is gitignored.",
+  "subscriptions": [
+    {
+      "name": "Claude",
+      "note": "pct_remaining null = unknown, never guessed",
+      "pct_remaining": null,
+      "plan": "Max",
+      "reset_at": "2026-01-01T01:10:00-08:00"
+    }
+  ],
+  "renewals": [
+    {
+      "name": "Example subscription",
+      "date": "2026-01-23",
+      "note": "cancel before renewal"
+    }
+  ]
+}
