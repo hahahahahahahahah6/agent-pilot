@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agent Pilot — AI 额度自动驾驶</title>
+<meta name="description" content="Agent Pilot: quota dashboard, relay verification radar, smart routing and price tracking for AI subscriptions and API routes.">
+<style>
+:root{
+  --bg:#FBFBFD; --ink:#1D1D1F; --muted:#6E6E73; --faint:#86868B;
+  --line:#E8E8ED; --card:#F5F5F7; --track:#E3E3E8;
+  --blue:#0071E3; --orange:#F56300; --red:#D70015;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Noto Sans SC",sans-serif;
+  -webkit-font-smoothing:antialiased;font-size:15px;line-height:1.6;padding-bottom:56px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.num{font-variant-numeric:tabular-nums}
+
+/* 顶部 */
+header{padding:34px 0 0}
+.brand{font-size:15px;font-weight:600;letter-spacing:.01em}
+.brand span{color:var(--muted);font-weight:400}
+.tagline{font-size:15px;color:var(--muted);margin-top:6px}
+.tagline b{color:var(--ink);font-weight:600}
+.hero{margin-top:38px;display:grid;grid-template-columns:1fr;gap:28px}
+.hero .label{font-size:15px;color:var(--muted)}
+.hero .amount{font-size:92px;font-weight:200;letter-spacing:-.035em;line-height:1.05;
+  font-variant-numeric:tabular-nums;margin-top:2px}
+.hero .amount .yen{font-size:42px;font-weight:300;vertical-align:36px;margin-right:2px}
+.hero .note{font-size:14px;color:var(--muted);margin-top:12px;line-height:1.75}
+.hero .note b{color:var(--ink);font-weight:600}
+.hero .note .warn{color:var(--orange);font-weight:600}
+.reco{background:var(--card);border-radius:20px;padding:24px 26px;align-self:start}
+.reco .r-label{font-size:13px;color:var(--blue);font-weight:600}
+.reco .r-main{font-size:28px;font-weight:600;letter-spacing:-.01em;margin-top:7px}
+.reco .r-main .price{font-weight:200;color:var(--muted);font-size:24px}
+.reco .r-sub{font-size:14px;color:var(--muted);line-height:1.75;margin-top:9px}
+.reco .r-state{font-size:13px;color:var(--muted);margin-top:14px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--blue)}
+.dot.warn{background:var(--orange)}
+.dot.bad{background:var(--red)}
+.dot.gray{background:#C7C7CC}
+
+/* 导航 */
+nav.tabs{position:sticky;top:0;z-index:20;margin:40px -24px 0;padding:0 24px;
+  background:rgba(251,251,253,.86);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);
+  display:flex;gap:26px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:none;color:var(--muted);text-decoration:none;font-size:14px;padding:13px 1px 11px;
+  border-bottom:2px solid transparent;white-space:nowrap}
+nav.tabs a:hover{color:var(--ink)}
+nav.tabs a.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+
+/* 分区 */
+section{margin-top:56px;scroll-margin-top:64px}
+h2{font-size:27px;font-weight:600;letter-spacing:-.015em}
+.sec-sub{font-size:14.5px;color:var(--muted);margin-top:6px;max-width:640px}
+.panel{background:var(--card);border-radius:20px;padding:24px 26px;margin-top:24px}
+
+/* 额度墙 */
+.quota-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:24px}
+.qcell{background:var(--card);border-radius:20px;padding:24px 10px 20px;text-align:center;transition:background .4s}
+.qcell.dead{background:#FFF2EC}
+.ring{position:relative;width:96px;height:96px;margin:0 auto}
+.ring svg{transform:rotate(-90deg);transform-origin:center}
+.ring .track{fill:none;stroke:var(--track);stroke-width:4}
+.ring .prog{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;
+  transition:stroke-dashoffset 1.2s ease,stroke .4s}
+.ring .prog.low{stroke:var(--orange)}
+.ring .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:26px;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ring .pct small{font-size:13px;color:var(--muted)}
+.qcell .name{font-size:15px;font-weight:600;margin-top:15px}
+.qcell .plan{font-size:12px;color:var(--faint);margin-top:2px}
+.qcell .reset{font-size:12.5px;color:var(--muted);margin-top:7px;font-variant-numeric:tabular-nums}
+.qcell .burn{font-size:12.5px;color:var(--faint);margin-top:1px}
+.qcell .burn.warn{color:var(--orange);font-weight:600}
+
+/* 列表行 */
+.rows{margin-top:8px}
+.row{display:flex;align-items:center;gap:16px;padding:19px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.row .main{flex:1;min-width:0}
+.row .t{font-size:15.5px;font-weight:600}
+.row .s{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.6}
+.row .right{text-align:right;flex:none}
+.row .price{font-size:19px;font-weight:300;font-variant-numeric:tabular-nums}
+.row .status{font-size:13px;font-weight:600;margin-top:4px}
+.status.ok{color:var(--blue)} .status.bad{color:var(--red)} .status.mid{color:var(--orange)}
+.row .lat{font-size:12px;color:var(--faint);margin-top:2px}
+.spark{flex:none}
+@media(max-width:560px){.spark{display:none}}
+
+/* 派活 */
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{appearance:none;border:none;background:#E8E8ED;color:var(--ink);font-family:inherit;
+  font-size:14.5px;padding:10px 20px;border-radius:999px;cursor:pointer;min-height:42px;transition:background .2s,color .2s}
+.chip:hover{background:#DEDEE3}
+.chip.on{background:var(--ink);color:#fff;font-weight:600}
+.bigbtn{appearance:none;border:none;cursor:pointer;font-family:inherit;width:100%;margin-top:20px;
+  min-height:50px;border-radius:999px;font-size:16px;font-weight:600;color:#fff;background:var(--blue);
+  transition:background .2s,transform .1s}
+.bigbtn:hover{background:#0077ED}
+.bigbtn:active{transform:scale(.99)}
+.bigbtn:disabled{background:#A7C8EC;cursor:default}
+.bigbtn.plain{background:var(--ink)}
+.bigbtn.plain:hover{background:#333336}
+.scan{margin-top:20px;display:none}
+.scan.show{display:block}
+.scan .step{color:var(--faint);font-size:14px;padding:4px 0;opacity:.4;transition:opacity .3s,color .3s}
+.scan .step.done{opacity:1;color:var(--muted)}
+.scan .step.done::before{content:"✓  ";color:var(--blue);font-weight:700}
+.result{margin-top:22px;display:none;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+.result.show{display:block;animation:rise .45s ease}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.result .r-label{font-size:13px;color:var(--blue);font-weight:600}
+.result .route{font-size:23px;font-weight:600;letter-spacing:-.01em;margin-top:5px}
+.result .why{color:var(--muted);font-size:14px;line-height:1.75;margin-top:7px}
+.result .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px;
+  padding-top:16px;border-top:1px solid var(--line)}
+.result .meta .k{color:var(--faint);font-size:12px}
+.result .meta .v{font-weight:600;font-size:15px;margin-top:2px;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.result .meta{grid-template-columns:1fr;gap:10px}}
+
+/* 工人 */
+.worker-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:24px}
+.wcard{background:var(--card);border-radius:20px;padding:22px 24px}
+.wtop{display:flex;align-items:center;gap:12px}
+.wnum{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:#fff;color:var(--muted);font-size:14px;font-weight:300}
+.wtop .nm{font-weight:600;font-size:15.5px;flex:1}
+.state{font-size:13px;font-weight:600}
+.state.run{color:var(--blue)} .state.idle{color:var(--orange)} .state.limit{color:var(--faint)}
+.wtask{color:var(--muted);font-size:13.5px;line-height:1.7;margin-top:12px;min-height:23px}
+.bar-bg{height:4px;border-radius:99px;background:var(--track);margin-top:14px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;background:var(--ink);transition:width 1s ease}
+.bar-fill.blue{background:var(--blue)} .bar-fill.orange{background:var(--orange)}
+.wmeta{display:flex;justify-content:space-between;color:var(--faint);font-size:12px;margin-top:8px;
+  font-variant-numeric:tabular-nums}
+
+/* 账本 */
+.ledger-nums{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.lnum .k{color:var(--muted);font-size:14px}
+.lnum .v{font-size:56px;font-weight:200;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}
+.lnum .v .yen{font-size:26px;font-weight:300;vertical-align:20px}
+.lnum .sub{color:var(--faint);font-size:13px;margin-top:2px}
+.subh{font-weight:600;font-size:15.5px;margin:34px 0 6px}
+.proj{display:flex;align-items:center;gap:14px;padding:8px 0;font-size:13.5px}
+.proj .pn{width:84px;flex:none;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proj .bar-bg{flex:1;margin:0}
+.proj .pv{width:128px;flex:none;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+@media(max-width:560px){.proj .pn{width:90px}.proj .pv{width:98px;font-size:12.5px}.lnum .v{font-size:44px}}
+
+/* 羊毛 */
+.wool-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:24px}
+.wool{background:var(--card);border-radius:20px;padding:22px 24px}
+.wool .amt{font-size:34px;font-weight:200;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
+.wool .amt small{font-size:14px;color:var(--muted);font-weight:400;letter-spacing:0}
+.wool .desc{color:var(--muted);font-size:13.5px;line-height:1.7;margin-top:7px}
+.tags{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--muted)}
+.tag.time{color:var(--orange);font-weight:600}
+.tag .dot{margin-right:5px}
+
+/* 行情 */
+canvas.chart{width:100%;height:210px;display:block}
+.chart-legend{display:flex;gap:22px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:14px}
+.chart-legend b{color:var(--ink);font-weight:600}
+.sw{display:inline-block;width:16px;height:2px;vertical-align:middle;margin-right:7px;background:var(--blue)}
+.sw.alarm{background:var(--orange)}
+
+/* 擂台 */
+.arena-q{color:var(--muted);font-size:14px;line-height:1.75}
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.fighter{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+.fighter .fn{font-weight:600;font-size:16px}
+.fighter .fn span{color:var(--faint);font-weight:400;font-size:13px}
+.fighter .sample{color:var(--muted);font-size:13.5px;line-height:1.8;margin-top:11px;min-height:96px}
+.votebtn{appearance:none;width:100%;margin-top:14px;min-height:44px;border-radius:999px;cursor:pointer;
+  font-family:inherit;font-size:14.5px;font-weight:600;color:var(--blue);
+  background:transparent;border:1px solid var(--blue);transition:background .2s,color .2s}
+.votebtn:hover{background:var(--blue);color:#fff}
+.votebar{height:4px;border-radius:99px;background:var(--track);overflow:hidden;display:flex;margin-top:22px}
+.votebar .a{background:var(--blue);transition:width .6s ease}
+.votebar .b{background:#C7C7CC;transition:width .6s ease}
+.vote-pct{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:9px;
+  font-variant-numeric:tabular-nums}
+.reveal{display:none;margin-top:14px;color:var(--muted);font-size:13.5px;line-height:1.75}
+.reveal b{color:var(--ink)}
+@media(max-width:560px){.arena{grid-template-columns:1fr}.fighter .sample{min-height:0}}
+
+/* 故障转移 */
+.log{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.9;min-height:118px}
+.log div{color:var(--muted);animation:rise .35s ease}
+.log .t{color:var(--faint)}
+.log .err{color:var(--red)}
+.log .ok{color:var(--blue);font-weight:600}
+
+/* 分享卡 */
+.share-wrap{display:grid;place-items:center;margin-top:24px}
+.sharecard{width:100%;max-width:440px;background:#fff;border:1px solid var(--line);border-radius:24px;
+  padding:30px 32px;text-align:left}
+.sharecard .sc-brand{font-size:14px;font-weight:600}
+.sharecard .sc-brand span{color:var(--muted);font-weight:400}
+.sharecard .sc-label{font-size:13px;color:var(--muted);margin-top:26px}
+.sharecard .sc-big{font-size:64px;font-weight:200;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.sharecard .sc-big .yen{font-size:30px;font-weight:300;vertical-align:24px}
+.sharecard .sc-line{color:var(--muted);font-size:13.5px;margin-top:6px}
+.sc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px;
+  padding-top:20px;border-top:1px solid var(--line)}
+.sc-grid .v{font-weight:600;font-size:18px;font-variant-numeric:tabular-nums}
+.sc-grid .k{color:var(--faint);font-size:11.5px;margin-top:2px}
+
+footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--faint);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media(min-width:760px){
+  .wrap{padding:0 32px}
+  nav.tabs{margin-left:-32px;margin-right:-32px;padding-left:32px;padding-right:32px}
+  .hero{grid-template-columns:1.2fr 1fr;gap:40px;align-items:start}
+  .quota-grid{grid-template-columns:repeat(4,1fr)}
+  .worker-grid{grid-template-columns:repeat(2,1fr)}
+  .wool-grid{grid-template-columns:repeat(3,1fr)}
+  section{margin-top:72px}
+  h2{font-size:32px}
+}
+@media(min-width:1024px){
+  .worker-grid{grid-template-columns:repeat(4,1fr)}
+}
+.srcbadge{font-size:11px;font-weight:600;color:var(--blue);background:#EAF3FE;border-radius:999px;padding:2px 9px;vertical-align:3px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">Agent Pilot <span>· AI 额度自动驾驶</span></div>
+  <p class="tagline">保证你的 AI <b>永远不断、永远是真的、永远用最便宜的</b>。</p>
+  <p class="tagline" id="dataBanner" style="font-size:13px;margin-top:10px">正在加载数据…</p>
+  <div class="hero">
+    <div>
+      <div class="label">今日已省，对比官方价 <span class="srcbadge">演示</span></div>
+      <div class="amount"><span class="yen">¥</span><span id="savedNum">0</span></div>
+      <div class="note" id="heroNote">自动路由与拦截统计接入中。</div>
+    </div>
+    <div class="reco">
+      <div class="r-label">现在该用谁</div>
+      <div class="r-main"><span id="nowRoute">计算中…</span> <span class="price" id="nowPrice"></span></div>
+      <div class="r-sub" id="nowWhy">根据验真结果与额度配置计算。</div>
+      <div class="r-state"><span class="dot"></span><span id="nowState">自动驾驶开启中</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <a href="#quota" class="on">额度</a><a href="#verify">验真</a><a href="#dispatch">智能派活</a>
+  <a href="#workers">工人状态</a><a href="#ledger">省钱账本</a><a href="#wool">羊毛雷达</a>
+  <a href="#market">Token 行情</a><a href="#arena">模型擂台</a><a href="#failover">故障转移</a><a href="#share">分享卡</a>
+</nav>
+
+<section id="quota">
+  <h2>额度 <span class="srcbadge" id="badgeQuota">手动配置</span></h2>
+  <div class="sec-sub">订阅额度官方无接口，由 config.json 手动维护，倒计时按配置实时计算。改完配置跑一次 update_data.py 即刷新。</div>
+  <div class="quota-grid" id="quotaGrid"></div>
+</section>
+
+<section id="verify">
+  <h2>验真 <span class="srcbadge" id="badgeVerify">真实数据</span></h2>
+  <div class="sec-sub">宣称的模型是不是真的，测过才算。未实测的绝不标真模型，实测失败的自动绕开。</div>
+  <div class="rows" id="verifyRows"></div>
+</section>
+
+<section id="dispatch">
+  <h2>智能派活 <span class="srcbadge">按真实数据算</span></h2>
+  <div class="sec-sub">选个任务类型，系统按验真结果和额度配置直接告诉你现在派给谁。</div>
+  <div class="panel">
+    <div class="chips" id="taskChips">
+      <button class="chip on" data-task="code">写代码</button>
+      <button class="chip" data-task="review">审查</button>
+      <button class="chip" data-task="long">长文</button>
+      <button class="chip" data-task="image">图片</button>
+      <button class="chip" data-task="voice">语音</button>
+    </div>
+    <button class="bigbtn" id="dispatchBtn">派活，帮我选最便宜的真路线</button>
+    <div class="scan" id="scanBox"></div>
+    <div class="result" id="dispatchResult"></div>
+  </div>
+</section>
+
+<section id="workers">
+  <h2>工人状态 <span class="srcbadge">演示</span></h2>
+  <div class="sec-sub">谁在干、谁闲着、谁卡了，一屏看清。闲置自动补派，不用你盯。</div>
+  <div class="worker-grid" id="workerGrid"></div>
+</section>
+
+<section id="ledger">
+  <h2>省钱账本 <span class="srcbadge">演示</span></h2>
+  <div class="sec-sub">省了多少、烧在哪、哪个订阅快扣费，全有数。</div>
+  <div class="panel">
+    <div class="ledger-nums">
+      <div class="lnum"><div class="k">今日省下</div>
+        <div class="v"><span class="yen">¥</span><span id="saveToday">0</span></div>
+        <div class="sub">自动路由 47 次</div></div>
+      <div class="lnum"><div class="k">本月省下</div>
+        <div class="v"><span class="yen">¥</span>3,842</div>
+        <div class="sub">约为官方价的 6.1 折</div></div>
+    </div>
+    <div class="subh">各项目今日烧 token</div>
+    <div id="projBars"></div>
+    <div class="subh">订阅回本进度</div>
+    <div id="subBars"></div>
+    <div class="subh">续费闹钟</div>
+    <div class="rows" id="renewRows"></div>
+  </div>
+</section>
+
+<section id="wool">
+  <h2>羊毛雷达 <span class="srcbadge" id="badgeWool">真实数据</span></h2>
+  <div class="sec-sub">免费额度与行情情报，来自每日扫描记录。标注日期，过期自动提示。</div>
+  <div class="wool-grid" id="woolGrid"></div>
+</section>
+
+<section id="market">
+  <h2>Token 行情 <span class="srcbadge" id="badgeMarket">真实数据</span></h2>
+  <div class="sec-sub" id="marketSub">中转价格像股票一样看走势。</div>
+  <div class="panel">
+    <canvas class="chart" id="priceChart" width="1000" height="420"></canvas>
+    <div class="chart-legend" id="chartLegend"></div>
+  </div>
+</section>
+
+<section id="arena">
+  <h2>模型擂台 <span class="srcbadge">演示</span></h2>
+  <div class="sec-sub">同一道题盲测，你投票谁强。攒真人实测排名，不信跑分。</div>
+  <div class="panel">
+    <div class="arena-q">题目：用一句话解释为什么额度重置前要把活排满。身份已隐藏，投完揭晓。</div>
+    <div class="arena">
+      <div class="fighter">
+        <div class="fn">模型 A <span>· 身份隐藏</span></div>
+        <div class="sample">额度像自助餐的餐券，过点作废。重置前把活排满，等于把每一分钱都吃回本，空着就是白送。</div>
+        <button class="votebtn" id="voteA">投 A 更强</button>
+      </div>
+      <div class="fighter">
+        <div class="fn">模型 B <span>· 身份隐藏</span></div>
+        <div class="sample">因为未使用的额度不会累积到下一周期，提前规划任务可以最大化订阅的性价比，避免资源浪费。</div>
+        <button class="votebtn" id="voteB">投 B 更强</button>
+      </div>
+    </div>
+    <div class="votebar"><div class="a" id="voteBarA" style="width:58%"></div><div class="b" id="voteBarB" style="width:42%"></div></div>
+    <div class="vote-pct"><span id="pctA">A · 58%（1,204 票）</span><span id="pctB">B · 42%（872 票）</span></div>
+    <div class="reveal" id="arenaReveal"></div>
+  </div>
+</section>
+
+<section id="failover">
+  <h2>自动故障转移 <span class="srcbadge">模拟演示</span></h2>
+  <div class="sec-sub">额度半夜烧完不用爬起来换号，系统自动切下一条真路线。下面用真实验真名单模拟切换过程。</div>
+  <div class="panel">
+    <button class="bigbtn plain" id="failBtn" style="margin-top:0">模拟：主路线额度烧完</button>
+    <div class="log" id="failLog"><div><span class="t">[待命]</span> 自动驾驶监控中</div></div>
+  </div>
+</section>
+
+<section id="share">
+  <h2>分享卡 <span class="srcbadge">演示</span></h2>
+  <div class="sec-sub">一键生成今日战报，发出去自带传播。</div>
+  <div class="share-wrap">
+    <div class="sharecard">
+      <div class="sc-brand">Agent Pilot <span>· 今日战报</span></div>
+      <div class="sc-label">今日已省，对比官方价</div>
+      <div class="sc-big"><span class="yen">¥</span>186</div>
+      <div class="sc-line">永远不断 · 永远是真的 · 永远用最便宜的</div>
+      <div class="sc-grid">
+        <div><div class="v">47 次</div><div class="k">自动路由</div></div>
+        <div><div class="v">3 次</div><div class="k">拦截掺水</div></div>
+        <div><div class="v">0 次</div><div class="k">额度断供</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer><span>Agent Pilot</span><span id="footNote">数据来源见页首标注 · 演示模块已明确标注</span></footer>
+</div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>n.toLocaleString('en-US');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* 内置演示数据：data.json 加载失败时回退，并明确标注 */
+const DEMO={
+  generated_at:null,
+  subscriptions:[
+    {name:'Claude',plan:'Max（演示）',pct_remaining:18,reset_at:null,note:'演示值'},
+    {name:'Codex / OpenAI',plan:'Pro（演示）',pct_remaining:58,reset_at:null,note:'演示值'},
+    {name:'Cursor',plan:'Pro（演示）',pct_remaining:17,reset_at:null,note:'演示值'},
+    {name:'Antigravity',plan:'免费档（演示）',pct_remaining:24,reset_at:null,note:'演示值'}],
+  verify:{probed_at:null,routes:[
+    {name:'演示路线甲',status:'verified',verdict:'演示：指纹验真通过',latency_ms:800,price_note:'0.04x'},
+    {name:'演示路线乙',status:'failed',verdict:'演示：掺水报警',latency_ms:1900,price_note:'0.03x'}]},
+  market:{updated:null,token:{label:'演示行情'},intel:[
+    {title:'演示情报',body:'运行 scripts/update_data.py 生成 data.json 后显示真实扫描结果。',date:'',tag:'演示'}]},
+  price_history:[]
+};
+let DATA=DEMO, IS_DEMO=true;
+
+function staleNote(iso){
+  if(!iso)return '';
+  const t=Date.parse(iso); if(isNaN(t))return '';
+  const h=(Date.now()-t)/36e5;
+  return h>48?'（已过期 '+Math.floor(h/24)+' 天，请重新生成 data.json）':'';
+}
+
+async function loadData(){
+  try{
+    const r=await fetch('data.json',{cache:'no-store'});
+    if(!r.ok)throw new Error(r.status);
+    DATA=await r.json(); IS_DEMO=false;
+  }catch(e){ DATA=DEMO; IS_DEMO=true; }
+  render();
+}
+
+function render(){
+  const banner=$('#dataBanner');
+  if(IS_DEMO){
+    banner.innerHTML='<span class="dot warn"></span>当前为演示数据：未找到 data.json。运行 <b>python3 scripts/update_data.py</b> 生成后刷新。';
+    ['badgeVerify','badgeWool','badgeMarket'].forEach(id=>$('#'+id).textContent='演示');
+    $('#badgeQuota').textContent='演示';
+  }else{
+    const src=(DATA.sources||[]).map(s=>s.name+(s.updated_at?' · '+s.updated_at:'')).join('；');
+    banner.innerHTML='<span class="dot"></span>真实数据已接入：'+esc(src)+esc(staleNote(DATA.generated_at));
+  }
+  renderHero(); renderQuota(); renderVerify(); renderWool(); renderMarket();
+}
+
+/* 今日省钱数字滚动（演示账本） */
+(function(){let v=0;const el=$('#savedNum'),el2=$('#saveToday');
+ const t=setInterval(()=>{v+=7;if(v>=186){v=186;clearInterval(t)}el.textContent=v;el2.textContent=v},36)})();
+
+function verifiedRoutes(){return (DATA.verify?.routes||[]).filter(r=>r.status==='verified')}
+function bestSubscription(){
+  const subs=(DATA.subscriptions||[]).filter(s=>s.pct_remaining!=null);
+  return subs.sort((a,b)=>b.pct_remaining-a.pct_remaining)[0];
+}
+function recommendation(task){
+  const v=verifiedRoutes();
+  const sub=bestSubscription();
+  if(v.length){
+    const r=v.sort((a,b)=>(a.latency_ms||9e9)-(b.latency_ms||9e9))[0];
+    return {route:r.name+' · 已验真',price:'',
+      why:'指纹验真通过'+(r.latency_ms?'，延迟 '+(r.latency_ms/1000).toFixed(1)+' 秒':'')+'。'+esc(r.price_note||''),
+      cost:'见路线标价',save:'验真优先于低价',until:'额度以订阅配置为准'};
+  }
+  if(sub){
+    return {route:sub.name+' · 订阅直用',price:'',
+      why:'当前验真名单里没有已验真的便宜路线（未实测的不敢推荐），先用剩余量最高的订阅：'+esc(sub.name)+' 还剩 '+sub.pct_remaining+'%。',
+      cost:'已含订阅',save:'避免掺水比省钱重要',until:sub.reset_at?'重置 '+sub.reset_at:'重置时间未配置'};
+  }
+  return {route:'官方直连',price:'',why:'无验真路线、无订阅配置，先走官方兜底。',
+    cost:'官方价',save:'—',until:'—'};
+}
+function renderHero(){
+  const r=recommendation('code');
+  $('#nowRoute').textContent=r.route; $('#nowPrice').textContent=r.price;
+  $('#nowWhy').innerHTML=r.why;
+  const routes=DATA.verify?.routes||[];
+  const failed=routes.filter(x=>x.status==='failed').length;
+  const unver=routes.filter(x=>x.status==='unverified').length;
+  $('#heroNote').innerHTML=IS_DEMO?'演示模式：以下数字为演示值。':
+    '验真名单 <b>'+routes.length+' 条</b>：已验真 <b>'+verifiedRoutes().length+'</b>，实测失败 <b>'+failed+'</b>，未实测 <b>'+unver+'</b>（未实测绝不推荐）。';
+  $('#nowState').textContent=IS_DEMO?'演示模式':'自动驾驶开启中 · 按真实数据推荐';
+}
+
+/* 额度墙（手动配置） */
+const CIRC=2*Math.PI*42;
+function renderQuota(){
+  const subs=DATA.subscriptions||[];
+  $('#quotaGrid').innerHTML=subs.map((q,i)=>{
+    const pct=q.pct_remaining??0, warn=pct<25;
+    return `<div class="qcell" id="qcard-${i}">
+   <div class="ring"><svg width="96" height="96" viewBox="0 0 96 96">
+     <circle class="track" cx="48" cy="48" r="42"/>
+     <circle class="prog ${warn?'low':''}" id="ring-${i}" cx="48" cy="48" r="42"
+       stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}"/>
+   </svg><div class="pct" id="pct-${i}">${pct}<small>%</small></div></div>
+   <div class="name">${esc(q.name)}</div><div class="plan">${esc(q.plan||'')}</div>
+   <div class="reset" ${q.reset_at?`data-reset-at="${esc(q.reset_at)}"`:''}>${q.reset_at?'计算中…':'重置时间未配置'}</div>
+   <div class="burn ${warn?'warn':''}">${esc(q.note||(warn?'额度紧张，省着用':'够用，不用省'))}</div>
+ </div>`}).join('')||'<div class="sec-sub">未配置订阅，复制 config.example.json 为 config.json 后重新生成 data.json。</div>';
+  requestAnimationFrame(()=>setTimeout(()=>subs.forEach((q,i)=>{
+    const el=$('#ring-'+i); if(el)el.style.strokeDashoffset=CIRC*(1-(q.pct_remaining??0)/100)}),80));
+  tickCountdowns();
+}
+function fmtCountdown(s){
+  if(s<=0)return '已重置，请更新配置';
+  const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),ss=s%60;
+  if(d>0)return d+' 天 '+h+' 小时后重置';
+  if(h>0)return h+' 小时 '+String(m).padStart(2,'0')+' 分后重置';
+  return m+' 分 '+String(ss).padStart(2,'0')+' 秒后重置';
+}
+function tickCountdowns(){
+  $$('[data-reset-at]').forEach(el=>{
+    const s=Math.floor((Date.parse(el.dataset.resetAt)-Date.now())/1000);
+    el.textContent=isNaN(s)?'重置时间格式错误':fmtCountdown(s);
+  });
+}
+setInterval(tickCountdowns,1000);
+
+/* 验真雷达（真实探针） */
+function renderVerify(){
+  const routes=DATA.verify?.routes||[];
+  const badge={verified:['真模型','ok',''],failed:['实测失败','bad','bad'],unverified:['未实测','mid','warn']};
+  $('#verifyRows').innerHTML=routes.map(v=>{
+    const b=badge[v.status]||badge.unverified;
+    return `<div class="row">
+   <div class="main"><div class="t">${esc(v.name)}</div>
+   <div class="s">${esc(v.verdict)}${v.price_note?' · '+esc(v.price_note):''}</div></div>
+   <div class="right"><div class="status ${b[1]}"><span class="dot ${b[2]}"></span>${b[0]}</div>
+   <div class="lat">${v.latency_ms?'站点延迟 '+(v.latency_ms/1000).toFixed(1)+'s':''}${v.site_status?' · HTTP '+v.site_status:''}</div></div>
+ </div>`}).join('')||'<div class="sec-sub">暂无验真数据。</div>';
+}
+
+/* 智能派活（按真实数据算） */
+let curTask='code';
+$('#taskChips').addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  $$('#taskChips .chip').forEach(c=>c.classList.remove('on'));
+  b.classList.add('on');curTask=b.dataset.task;
+});
+$('#dispatchBtn').addEventListener('click',()=>{
+  const btn=$('#dispatchBtn'),scan=$('#scanBox'),res=$('#dispatchResult');
+  btn.disabled=true;btn.textContent='正在选路线…';res.className='result';res.innerHTML='';
+  const steps=['查订阅配置剩余量','查验真名单，排除实测失败与未实测','按验真结果和剩余量排序','锁定推荐路线'];
+  scan.className='scan show';
+  scan.innerHTML=steps.map(s=>`<div class="step">${s}</div>`).join('');
+  steps.forEach((_,i)=>setTimeout(()=>scan.children[i].classList.add('done'),260*(i+1)));
+  setTimeout(()=>{
+    const r=recommendation(curTask);
+    res.innerHTML=`<div class="r-label">推荐路线${IS_DEMO?'（演示数据）':''}</div><div class="route">${esc(r.route)}</div>
+      <div class="why">${r.why}</div>
+      <div class="meta">
+        <div><div class="k">预计成本</div><div class="v">${esc(r.cost)}</div></div>
+        <div><div class="k">原则</div><div class="v">${esc(r.save)}</div></div>
+        <div><div class="k">额度窗口</div><div class="v">${esc(r.until)}</div></div>
+      </div>`;
+    res.className='result show';
+    btn.disabled=false;btn.textContent='再派一单';
+  },260*steps.length+420);
+});
+
+/* 工人状态（演示） */
+const workers=[
+ {name:'代码工人',state:'在干',cls:'run',task:'正在写支付模块，已跑通 18/24 个测试',pct:72,meta:'已干 38 分钟 · 烧 4.2M token'},
+ {name:'审查工人',state:'在干',cls:'run',task:'正在审代码工人的产出，挑出 2 处问题打回',pct:45,meta:'已干 16 分钟 · 烧 1.1M token'},
+ {name:'视觉工人',state:'已自动补派',cls:'idle',task:'刚闲下来，已自动补派：做新版落地页视觉稿',pct:8,meta:'闲置 0 分钟 · 自动补派成功'},
+ {name:'夜班工人',state:'额度中',cls:'limit',task:'额度重置后自动开跑，活已排队',pct:0,meta:'排队 3 单 · 睡醒看结果'},
+];
+$('#workerGrid').innerHTML=workers.map((w,i)=>`
+ <div class="wcard">
+   <div class="wtop"><div class="wnum">${i+1}</div><div class="nm">${w.name}</div>
+   <span class="state ${w.cls}"><span class="dot ${w.cls==='run'?'':w.cls==='idle'?'warn':'gray'}"></span>${w.state}</span></div>
+   <div class="wtask">${w.task}</div>
+   <div class="bar-bg"><div class="bar-fill ${w.cls==='idle'?'orange':''}" id="wbar-${i}" style="width:0%"></div></div>
+   <div class="wmeta"><span>${w.meta}</span><span id="wpct-${i}">${w.pct}%</span></div>
+ </div>`).join('');
+setTimeout(()=>workers.forEach((w,i)=>{$('#wbar-'+i).style.width=w.pct+'%'}),300);
+setInterval(()=>{workers.forEach((w,i)=>{if(w.cls==='run'&&w.pct<97){w.pct++;
+  $('#wbar-'+i).style.width=w.pct+'%';$('#wpct-'+i).textContent=w.pct+'%'}})},4000);
+
+/* 省钱账本（演示） */
+const projs=[['整合包',86,'8.6M tok'],['专车网站',54,'5.4M tok'],['中转运维',38,'3.8M tok'],['学校作业',22,'2.2M tok'],['社交运营',14,'1.4M tok']];
+$('#projBars').innerHTML=projs.map(p=>`
+ <div class="proj"><div class="pn">${p[0]}</div>
+ <div class="bar-bg"><div class="bar-fill" style="width:${p[1]}%"></div></div>
+ <div class="pv">${p[2]}</div></div>`).join('');
+const subsDemo=[['Claude Max',92,'已回本 3.4 倍'],['Codex Pro',67,'还差 ¥66 回本'],['Cursor Pro',31,'只用 31%，考虑降档']];
+$('#subBars').innerHTML=subsDemo.map(p=>`
+ <div class="proj"><div class="pn">${p[0]}</div>
+ <div class="bar-bg"><div class="bar-fill ${p[1]<40?'orange':''}" style="width:${p[1]}%"></div></div>
+ <div class="pv">${p[2]}</div></div>`).join('');
+const renews=[
+ ['Kiro Pro 试用','演示','续费提醒接入配置后显示真实日期'],
+ ['ChatGPT Business','演示','同上'],
+ ['Cursor Pro','演示','同上'],
+];
+$('#renewRows').innerHTML=renews.map(r=>`
+ <div class="row"><div class="main"><div class="t">${r[0]}</div><div class="s">${r[2]}</div></div>
+ <div class="right"><div class="status mid">${r[1]}</div></div></div>`).join('');
+
+/* 羊毛雷达（真实情报） */
+function renderWool(){
+  const intel=DATA.market?.intel||[];
+  $('#woolGrid').innerHTML=intel.map(w=>`
+ <div class="wool"><div class="amt" style="font-size:21px;font-weight:600">${esc(w.title)}</div>
+ <div class="desc">${esc(w.body)}</div>
+ <div class="tags"><span class="tag time">${esc(w.date||'')}</span>
+ <span class="tag"><span class="dot"></span>${esc(w.tag||'情报')}</span></div></div>`).join('')
+  ||'<div class="sec-sub">暂无情报数据。</div>';
+}
+
+/* Token 行情（真实查价历史 + 行情摘要） */
+function renderMarket(){
+  const hist=DATA.price_history||[];
+  const token=DATA.market?.token||{};
+  const acct=DATA.market?.account||{};
+  $('#marketSub').textContent='日抛成品号最低价走势（真实查价记录）'
+    +(token.label?' · 当前 token 行情：'+token.label+'，输入 '+(token.input||'')+' / 输出 '+(token.output||'')+' '+(token.unit||''):'')
+    +(acct.price?' · 成品号 '+acct.price:'');
+  const cv=$('#priceChart'),ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const demoCurve=[.085,.082,.088,.079,.074,.071,.076,.068,.063,.059,.061,.054,.048,.041];
+  const useReal=hist.length>=2;
+  const data=useReal?hist.map(p=>p.lowest_cny):demoCurve;
+  const alarm=useReal?10:.05;
+  const min=Math.min(...data,alarm)*.92, max=Math.max(...data)*1.06;
+  const W=cv.width,H=cv.height,pad=84;
+  const X=i=>pad+i/(data.length-1)*(W-pad*1.4);
+  const Y=v=>H-52-(v-min)/(max-min)*(H-110);
+  ctx.strokeStyle='#E8E8ED';ctx.lineWidth=1;ctx.font='24px sans-serif';
+  [min+(max-min)*.25,min+(max-min)*.6,max-(max-min)*.08].forEach(v=>{
+    ctx.beginPath();ctx.moveTo(pad,Y(v));ctx.lineTo(W-pad*.4,Y(v));ctx.stroke();
+    ctx.fillStyle='#86868B';ctx.fillText(useReal?'¥'+v.toFixed(0):v.toFixed(2)+'x',4,Y(v)+8)});
+  ctx.setLineDash([8,7]);ctx.strokeStyle='#F56300';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(pad,Y(alarm));ctx.lineTo(W-pad*.4,Y(alarm));ctx.stroke();ctx.setLineDash([]);
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'rgba(0,113,227,.14)');grad.addColorStop(1,'rgba(0,113,227,0)');
+  ctx.beginPath();data.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+  ctx.lineTo(X(data.length-1),H-52);ctx.lineTo(X(0),H-52);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+  ctx.beginPath();data.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+  ctx.strokeStyle='#0071E3';ctx.lineWidth=3.5;ctx.lineJoin='round';ctx.stroke();
+  data.forEach((v,i)=>{ctx.beginPath();ctx.arc(X(i),Y(v),6,0,7);ctx.fillStyle='#0071E3';ctx.fill()});
+  const last=data[data.length-1];
+  ctx.fillStyle='#1D1D1F';ctx.font='600 27px sans-serif';
+  ctx.fillText(useReal?'¥'+last.toFixed(2):last.toFixed(3)+'x',X(data.length-1)-130,Y(last)-26);
+  $('#chartLegend').innerHTML=useReal
+    ?'<span><span class="sw"></span>日抛最低价 <b>¥'+last.toFixed(2)+'</b>（'+esc(hist[hist.length-1].date)+'）</span>'
+     +'<span><span class="sw alarm"></span>警戒线 <b>¥10</b>'+(last<=10?'，已跌破':'，未跌破')+'</span>'
+     +'<span>'+hist.length+' 个查价点</span>'
+    :'<span>演示曲线：生成 data.json 后显示真实查价走势</span>';
+  if(!useReal)$('#badgeMarket').textContent='演示';
+}
+
+/* 模型擂台投票（演示） */
+let votesA=1204,votesB=872,voted=false;
+function renderVotes(){
+ const t=votesA+votesB,pa=Math.round(votesA/t*100);
+ $('#voteBarA').style.width=pa+'%';$('#voteBarB').style.width=(100-pa)+'%';
+ $('#pctA').textContent=`A · ${pa}%（${fmt(votesA)} 票）`;
+ $('#pctB').textContent=`B · ${100-pa}%（${fmt(votesB)} 票）`;
+}
+function vote(which){
+ if(voted)return;voted=true;
+ if(which==='A')votesA++;else votesB++;
+ renderVotes();
+ const r=$('#arenaReveal');r.style.display='block';
+ r.innerHTML='揭晓：<b>A 是真模型路线，B 是掺水路线。</b>你的投票已计入真人实测排名。（演示）';
+}
+$('#voteA').addEventListener('click',()=>vote('A'));
+$('#voteB').addEventListener('click',()=>vote('B'));
+
+/* 自动故障转移模拟（用真实验真名单） */
+let failed=false;
+$('#failBtn').addEventListener('click',()=>{
+ const log=$('#failLog'),btn=$('#failBtn');
+ if(failed){location.reload();return}
+ failed=true;btn.disabled=true;btn.textContent='切换中…';
+ const now=()=>new Date().toTimeString().slice(0,8);
+ const routes=DATA.verify?.routes||[];
+ const bad=routes.find(r=>r.status==='failed');
+ const good=verifiedRoutes()[0];
+ const sub=bestSubscription();
+ const target=good?good.name+' · 已验真':(sub?sub.name+' · 订阅直用':'官方直连');
+ const lines=[
+  [`<span class="err">主路线额度烧完，接口返回限额错误（模拟）</span>`,350],
+  [`自动驾驶接管：查验真名单…`,900],
+  [bad?esc(bad.name)+' 实测失败，已跳过':'无实测失败路线需跳过',1500],
+  [good?`<span class="ok">已切到 ${esc(target)}，任务无感续跑</span>`
+       :`<span class="ok">无已验真便宜路线，已切到 ${esc(target)}（未实测的不敢切）</span>`,2150],
+  [`主路线重置后自动切回，排队任务照常执行`,2750],
+ ];
+ lines.forEach(([html,delay])=>setTimeout(()=>{
+   const d=document.createElement('div');
+   d.innerHTML=`<span class="t">[${now()}]</span> ${html}`;log.appendChild(d);
+ },delay));
+ setTimeout(()=>{
+   const ring=$('#ring-0');
+   if(ring){ring.style.stroke='#D70015';ring.style.strokeDashoffset=CIRC;
+     $('#pct-0').innerHTML='0<small>%</small>';$('#qcard-0').classList.add('dead');}
+   $('#nowRoute').textContent=target;
+   btn.disabled=false;btn.textContent='恢复演示（刷新）';
+ },500);
+});
+
+/* 导航高亮 */
+const tabLinks=$$('#tabs a');
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){
+  tabLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-30% 0px -60% 0px'});
+$$('section').forEach(s=>obs.observe(s));
+
+loadData();
+</script>
+</body>
+</html>
