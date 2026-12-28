@@ -1,1 +1,169 @@
-{"_comment":"Sanitized example of the data.json schema. Generate your own with scripts/update_data.py; real data.json is gitignored.","generated_at":"2026-01-01T00:00:00+00:00","market":{"account":{"label":"example account","note":"example","price":"¥0"},"intel":[{"body":"Example body text.","date":"01-01","tag":"example","title":"Example intel item"}],"relay":{},"token":{"input":"¥0.00","label":"example token market","output":"¥0.00","unit":"/1M tokens"},"updated":"2026-01-01 09:00 PST"},"price_history":[{"date":"2025-12-30","lowest_cny":30.0},{"date":"2025-12-31","lowest_cny":28.5},{"date":"2026-01-01","lowest_cny":27.0}],"sources":[{"name":"relay-probe","updated_at":"2026-01-01T00:00:00-08:00"},{"name":"market-intel","updated_at":"2026-01-01 09:00 PST"},{"name":"price-watch-log","updated_at":"2026-01-01"},{"name":"manual-config","updated_at":null}],"subscriptions":[{"name":"Claude","note":"example value","pct_remaining":42,"plan":"Max","reset_at":null}],"verify":{"probed_at":"2026-01-01T00:00:00-08:00","routes":[{"latency_ms":900,"name":"example-relay-a","price_note":"example price note","site":"https://example.com","site_status":200,"status":"unverified","verdict":"未实测（无 key，未充值）"},{"latency_ms":1200,"name":"example-relay-b","price_note":"example price note","site":"https://example.org","site_status":200,"status":"failed","verdict":"实测失败"}]}}
+{
+  "_comment": "Sanitized example of the data.json schema. Generate your own with scripts/update_data.py; real data.json is gitignored.",
+  "generated_at": "2026-01-01T00:00:00+00:00",
+  "market": {
+    "account": {
+      "label": "example account",
+      "note": "example",
+      "price": "¥0"
+    },
+    "intel": [
+      {
+        "body": "Example body text.",
+        "date": "01-01",
+        "tag": "example",
+        "title": "Example intel item"
+      }
+    ],
+    "relay": {},
+    "token": {
+      "input": "¥0.00",
+      "label": "example token market",
+      "output": "¥0.00",
+      "unit": "/1M tokens"
+    },
+    "updated": "2026-01-01 09:00 PST"
+  },
+  "price_history": [
+    {
+      "date": "2025-12-30",
+      "lowest_cny": 30.0
+    },
+    {
+      "date": "2025-12-31",
+      "lowest_cny": 28.5
+    },
+    {
+      "date": "2026-01-01",
+      "lowest_cny": 27.0
+    }
+  ],
+  "sources": [
+    {
+      "name": "relay-probe",
+      "updated_at": "2026-01-01T00:00:00-08:00"
+    },
+    {
+      "name": "market-intel",
+      "updated_at": "2026-01-01 09:00 PST"
+    },
+    {
+      "name": "price-watch-log",
+      "updated_at": "2026-01-01"
+    },
+    {
+      "name": "manual-config",
+      "updated_at": null
+    },
+    {
+      "name": "supervision-note",
+      "updated_at": "2026-01-01 01:03 PST"
+    },
+    {
+      "name": "codex-usage-log",
+      "updated_at": "2026-01-01"
+    }
+  ],
+  "subscriptions": [
+    {
+      "name": "Claude",
+      "note": "example value",
+      "pct_remaining": 42,
+      "plan": "Max",
+      "reset_at": null
+    }
+  ],
+  "verify": {
+    "probed_at": "2026-01-01T00:00:00-08:00",
+    "routes": [
+      {
+        "latency_ms": 900,
+        "name": "example-relay-a",
+        "price_note": "example price note",
+        "site": "https://example.com",
+        "site_status": 200,
+        "status": "unverified",
+        "verdict": "未实测（无 key，未充值）"
+      },
+      {
+        "latency_ms": 1200,
+        "name": "example-relay-b",
+        "price_note": "example price note",
+        "site": "https://example.org",
+        "site_status": 200,
+        "status": "failed",
+        "verdict": "实测失败"
+      }
+    ]
+  },
+  "workers": {
+    "observed_at": "2026-01-01 01:03 PST",
+    "workers": [
+      {
+        "name": "worker-a",
+        "state": "在干",
+        "cls": "run",
+        "task": "example task summary",
+        "meta": ""
+      }
+    ]
+  },
+  "ledger": {
+    "codex": {
+      "by_day": [
+        {
+          "date": "2026-01-01",
+          "tokens": 12345,
+          "runs": 1
+        }
+      ],
+      "today_tokens": 12345,
+      "today_runs": 1,
+      "month_tokens": 12345,
+      "month_runs": 1,
+      "last_date": "2026-01-01",
+      "today": "2026-01-01"
+    },
+    "savings_cny": null,
+    "note": "example"
+  },
+  "renewals": [
+    {
+      "name": "Example subscription",
+      "date": "2026-01-23",
+      "note": "cancel before renewal"
+    }
+  ],
+  "arena": {
+    "routes": [
+      {
+        "latency_ms": 900,
+        "name": "example-relay-a",
+        "price_note": "example price note",
+        "site": "https://example.com",
+        "site_status": 200,
+        "status": "unverified",
+        "verdict": "未实测（无 key，未充值）"
+      },
+      {
+        "latency_ms": 1200,
+        "name": "example-relay-b",
+        "price_note": "example price note",
+        "site": "https://example.org",
+        "site_status": 200,
+        "status": "failed",
+        "verdict": "实测失败"
+      }
+    ],
+    "probed_at": "2026-01-01T00:00:00-08:00"
+  },
+  "share": {
+    "verified": 0,
+    "failed": 1,
+    "unverified": 1,
+    "workers_running": 1,
+    "workers_total": 1,
+    "codex_today_tokens": 12345,
+    "market_label": "example token market"
+  }
+}
