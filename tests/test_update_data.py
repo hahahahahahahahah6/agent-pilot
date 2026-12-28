@@ -69,5 +69,40 @@ class TestBuild(unittest.TestCase):
             self.assertEqual(data["verify"]["routes"], [])
 
 
+class TestWorkersAndLedger(unittest.TestCase):
+    NOTE = """- lament GPT: 额度12/28 3:16重置,不ping。
+- haoli dot: 书坊段;typing=true。
+- legion Claude单线:session limit 01:10 PST重置未到。
+"""
+
+    def test_workers(self):
+        out = ud.parse_workers(self.NOTE, "2026-12-28 01:03 PST")
+        by = {w["name"]: w for w in out["workers"]}
+        self.assertEqual(by["lament GPT"]["cls"], "limit")
+        self.assertEqual(by["lament GPT"]["meta"], "重置 3:16")
+        self.assertEqual(by["haoli dot"]["cls"], "run")
+        self.assertEqual(by["legion Claude"]["meta"], "重置 01:10")
+
+    def test_codex_log(self):
+        log = "- 2026-12-27 a build: 10,000 tokens\n- 2026-12-28 b build: 25,371 tokens\n"
+        out = ud.parse_codex_log(log, today="2026-12-28")
+        self.assertEqual(out["today_tokens"], 25371)
+        self.assertEqual(out["month_tokens"], 35371)
+        self.assertEqual(out["month_runs"], 2)
+
+    def test_build_share_and_arena(self):
+        data = ud.build(
+            probe={"probed_at": "t", "targets": [
+                {"name": "a", "site_latency_ms": 100, "verdict": "实测失败"},
+                {"name": "b", "site_latency_ms": 200, "verdict": "未实测"}]},
+            workers_text=self.NOTE, workers_at="t",
+            codex_text="- 2026-12-28 b: 100 tokens", today="2026-12-28")
+        self.assertEqual(data["share"]["failed"], 1)
+        self.assertEqual(data["share"]["workers_running"], 1)
+        self.assertEqual([r["name"] for r in data["arena"]["routes"]],
+                         ["a", "b"])
+        self.assertIsNone(data["ledger"]["savings_cny"])
+
+
 if __name__ == "__main__":
     unittest.main()
