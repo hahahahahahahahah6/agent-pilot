@@ -10,10 +10,11 @@ right now.
 
 ![Agent Pilot on mobile](docs/screenshot-mobile.png)
 
-## What is real, what is demo
+## Data honesty
 
-This project is deliberately honest about its data. Every module carries a
-badge in the UI:
+Every module is fed by real records or shows "no data yet" — there are no
+demo numbers anywhere. Every module carries a source badge with its data
+timestamp:
 
 | Module | Status |
 |---|---|
@@ -22,11 +23,15 @@ badge in the UI:
 | Deal radar | **Real** — intel items from your market scan (`--market`) |
 | Smart dispatch | **Computed** — recommends from verification results + quota config; never recommends an untested route |
 | Quota wall | **Manual config** — subscription quotas have no official API, so you maintain `config.json`; countdowns are computed live |
-| Failover | **Simulation** — walks your real verification list, but does not switch real traffic |
-| Workers, savings ledger, arena, share card | **Demo** — clearly badged, awaiting real data sources |
+| Workers | **Real** — status summaries parsed from supervision notes (`--workers`) |
+| Usage ledger | **Real** — dated token usage log (`--codex-log`); subscription-covered usage has no per-token price, so no savings amount is invented |
+| Arena | **Real routes** — two probe routes compared on status/latency/list price; votes are stored only in your browser |
+| Share card | **Generated** — from the day's real verification/worker/usage data; empty items are omitted |
+| Failover | **Decision demo** — walks your real verification list, explicitly does not switch real traffic or change routing config |
 
-If `data.json` is missing, the page falls back to built-in demo data and
-says so in a banner. Stale data (>48h) is flagged.
+If `data.json` is missing, every module shows "no data yet / collecting"
+instead of demo numbers. Stale data (>48h) is flagged. Unknown quota
+percentages are shown as unknown, never guessed.
 
 ## Quick start
 
@@ -40,6 +45,8 @@ python3 scripts/update_data.py \
   --market path/to/market.json \
   --price-log path/to/price-watch-log.md \
   --config config.json \
+  --workers path/to/supervision-note.md --workers-at "2026-01-01 01:03 PST" \
+  --codex-log path/to/usage-log.md --today 2026-01-01 \
   --out data.json
 
 # 3. Serve the folder (fetch needs http, not file://)
@@ -63,7 +70,13 @@ be committed. See `data.example.json` for the schema.
 - **Price-watch log** (`--price-log`): markdown with dated `## YYYY-MM-DD`
   sections; the script extracts the lowest day-account price per day.
 - **Subscription config** (`--config`): see `config.example.json`.
-  `reset_at` is ISO 8601 with timezone offset, or `null`.
+  `reset_at` is ISO 8601 with timezone offset, or `null`;
+  `pct_remaining: null` means unknown and is displayed as unknown.
+  `renewals[]` feeds the renewal alarms.
+- **Supervision note** (`--workers`): markdown with `- name: status` lines;
+  only status summaries are kept, paths and hashes are stripped.
+- **Usage log** (`--codex-log`): markdown lines
+  `- YYYY-MM-DD ... N tokens`; totals are computed per day/month.
 
 ## Tests
 
@@ -73,8 +86,9 @@ python3 -m unittest discover -s tests -v
 
 ## Roadmap
 
-- [ ] Real savings ledger from relay usage records
-- [ ] Worker status from local agent processes
+- [x] Usage ledger from dated token records (no invented savings)
+- [x] Worker status from supervision notes
+- [ ] Savings amount once per-token cost records exist
 - [ ] Subscription quota via local CLI usage logs (Claude Code / Codex)
 - [ ] Real failover through a local routing proxy
 - [ ] Crowdsourced verification probes
