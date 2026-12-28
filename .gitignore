@@ -1,0 +1,6 @@
+data.json
+config.json
+.env
+*.egg-info/
+dist/
+__pycache__/
