@@ -241,8 +241,8 @@ footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);
   <p class="tagline" id="dataBanner" style="font-size:13px;margin-top:10px">正在加载数据…</p>
   <div class="hero">
     <div>
-      <div class="label">今日已省，对比官方价 <span class="srcbadge">演示</span></div>
-      <div class="amount"><span class="yen">¥</span><span id="savedNum">0</span></div>
+      <div class="label"><span id="heroLabel">今日真实用量</span> <span class="srcbadge" id="badgeHero">采集中</span></div>
+      <div class="amount"><span id="savedNum">—</span><span id="heroUnit" style="font-size:28px;color:var(--gray)"></span></div>
       <div class="note" id="heroNote">自动路由与拦截统计接入中。</div>
     </div>
     <div class="reco">
@@ -256,7 +256,7 @@ footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);
 
 <nav class="tabs" id="tabs">
   <a href="#quota" class="on">额度</a><a href="#verify">验真</a><a href="#dispatch">智能派活</a>
-  <a href="#workers">工人状态</a><a href="#ledger">省钱账本</a><a href="#wool">羊毛雷达</a>
+  <a href="#workers">工人状态</a><a href="#ledger">用量账本</a><a href="#wool">羊毛雷达</a>
   <a href="#market">Token 行情</a><a href="#arena">模型擂台</a><a href="#failover">故障转移</a><a href="#share">分享卡</a>
 </nav>
 
@@ -290,27 +290,27 @@ footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);
 </section>
 
 <section id="workers">
-  <h2>工人状态 <span class="srcbadge">演示</span></h2>
-  <div class="sec-sub">谁在干、谁闲着、谁卡了，一屏看清。闲置自动补派，不用你盯。</div>
+  <h2>工人状态 <span class="srcbadge" id="badgeWorkers">采集中</span></h2>
+  <div class="sec-sub">来自真实监督记录的状态摘要，带记录时间。谁在干、谁额度中，一屏看清。</div>
   <div class="worker-grid" id="workerGrid"></div>
 </section>
 
 <section id="ledger">
-  <h2>省钱账本 <span class="srcbadge">演示</span></h2>
-  <div class="sec-sub">省了多少、烧在哪、哪个订阅快扣费，全有数。</div>
+  <h2>用量账本 <span class="srcbadge" id="badgeLedger">采集中</span></h2>
+  <div class="sec-sub">真实用量记录。订阅覆盖的用量没有逐 token 价格，不折算、不编造节省金额。</div>
   <div class="panel">
     <div class="ledger-nums">
-      <div class="lnum"><div class="k">今日省下</div>
-        <div class="v"><span class="yen">¥</span><span id="saveToday">0</span></div>
-        <div class="sub">自动路由 47 次</div></div>
-      <div class="lnum"><div class="k">本月省下</div>
-        <div class="v"><span class="yen">¥</span>3,842</div>
-        <div class="sub">约为官方价的 6.1 折</div></div>
+      <div class="lnum"><div class="k">今日 Codex 用量</div>
+        <div class="v" id="saveToday">—</div>
+        <div class="sub" id="ledgerTodaySub">暂无数据</div></div>
+      <div class="lnum"><div class="k">本月 Codex 用量</div>
+        <div class="v" id="ledgerMonth">—</div>
+        <div class="sub" id="ledgerMonthSub">暂无数据</div></div>
     </div>
-    <div class="subh">各项目今日烧 token</div>
+    <div class="subh">近 7 天每日用量（token）</div>
     <div id="projBars"></div>
-    <div class="subh">订阅回本进度</div>
-    <div id="subBars"></div>
+    <div class="subh">节省口径</div>
+    <div class="sec-sub" id="savingsNote" style="margin:0">暂无可折算的真实节省数据。</div>
     <div class="subh">续费闹钟</div>
     <div class="rows" id="renewRows"></div>
   </div>
@@ -332,31 +332,14 @@ footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);
 </section>
 
 <section id="arena">
-  <h2>模型擂台 <span class="srcbadge">演示</span></h2>
-  <div class="sec-sub">同一道题盲测，你投票谁强。攒真人实测排名，不信跑分。</div>
-  <div class="panel">
-    <div class="arena-q">题目：用一句话解释为什么额度重置前要把活排满。身份已隐藏，投完揭晓。</div>
-    <div class="arena">
-      <div class="fighter">
-        <div class="fn">模型 A <span>· 身份隐藏</span></div>
-        <div class="sample">额度像自助餐的餐券，过点作废。重置前把活排满，等于把每一分钱都吃回本，空着就是白送。</div>
-        <button class="votebtn" id="voteA">投 A 更强</button>
-      </div>
-      <div class="fighter">
-        <div class="fn">模型 B <span>· 身份隐藏</span></div>
-        <div class="sample">因为未使用的额度不会累积到下一周期，提前规划任务可以最大化订阅的性价比，避免资源浪费。</div>
-        <button class="votebtn" id="voteB">投 B 更强</button>
-      </div>
-    </div>
-    <div class="votebar"><div class="a" id="voteBarA" style="width:58%"></div><div class="b" id="voteBarB" style="width:42%"></div></div>
-    <div class="vote-pct"><span id="pctA">A · 58%（1,204 票）</span><span id="pctB">B · 42%（872 票）</span></div>
-    <div class="reveal" id="arenaReveal"></div>
-  </div>
+  <h2>模型擂台 <span class="srcbadge" id="badgeArena">采集中</span></h2>
+  <div class="sec-sub">两条真实探针路线对比：状态、延迟、标价都来自探针记录。投票只存本机。</div>
+  <div class="panel" id="arenaBox"><div class="sec-sub">暂无探针路线数据。</div></div>
 </section>
 
 <section id="failover">
-  <h2>自动故障转移 <span class="srcbadge">模拟演示</span></h2>
-  <div class="sec-sub">额度半夜烧完不用爬起来换号，系统自动切下一条真路线。下面用真实验真名单模拟切换过程。</div>
+  <h2>自动故障转移 <span class="srcbadge" id="badgeFailover">真实名单 · 不切真实流量</span></h2>
+  <div class="sec-sub">基于真实路线名单与验真状态做切换决策演示。只演示决策，不改任何真实路由配置。</div>
   <div class="panel">
     <button class="bigbtn plain" id="failBtn" style="margin-top:0">模拟：主路线额度烧完</button>
     <div class="log" id="failLog"><div><span class="t">[待命]</span> 自动驾驶监控中</div></div>
@@ -364,45 +347,22 @@ footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);
 </section>
 
 <section id="share">
-  <h2>分享卡 <span class="srcbadge">演示</span></h2>
-  <div class="sec-sub">一键生成今日战报，发出去自带传播。</div>
-  <div class="share-wrap">
-    <div class="sharecard">
-      <div class="sc-brand">Agent Pilot <span>· 今日战报</span></div>
-      <div class="sc-label">今日已省，对比官方价</div>
-      <div class="sc-big"><span class="yen">¥</span>186</div>
-      <div class="sc-line">永远不断 · 永远是真的 · 永远用最便宜的</div>
-      <div class="sc-grid">
-        <div><div class="v">47 次</div><div class="k">自动路由</div></div>
-        <div><div class="v">3 次</div><div class="k">拦截掺水</div></div>
-        <div><div class="v">0 次</div><div class="k">额度断供</div></div>
-      </div>
-    </div>
-  </div>
+  <h2>分享卡 <span class="srcbadge" id="badgeShare">采集中</span></h2>
+  <div class="sec-sub">由当日真实数据生成，无数据的项不显示。</div>
+  <div class="share-wrap" id="shareWrap"><div class="sec-sub">暂无数据，采集中。</div></div>
 </section>
 
-<footer><span>Agent Pilot</span><span id="footNote">数据来源见页首标注 · 演示模块已明确标注</span></footer>
+<footer><span>Agent Pilot</span><span id="footNote">数据来源见页首标注 · 无数据时显示暂无，不用演示数字</span></footer>
 </div>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const fmt=n=>n.toLocaleString('en-US');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-/* 内置演示数据：data.json 加载失败时回退，并明确标注 */
-const DEMO={
-  generated_at:null,
-  subscriptions:[
-    {name:'Claude',plan:'Max（演示）',pct_remaining:18,reset_at:null,note:'演示值'},
-    {name:'Codex / OpenAI',plan:'Pro（演示）',pct_remaining:58,reset_at:null,note:'演示值'},
-    {name:'Cursor',plan:'Pro（演示）',pct_remaining:17,reset_at:null,note:'演示值'},
-    {name:'Antigravity',plan:'免费档（演示）',pct_remaining:24,reset_at:null,note:'演示值'}],
-  verify:{probed_at:null,routes:[
-    {name:'演示路线甲',status:'verified',verdict:'演示：指纹验真通过',latency_ms:800,price_note:'0.04x'},
-    {name:'演示路线乙',status:'failed',verdict:'演示：掺水报警',latency_ms:1900,price_note:'0.03x'}]},
-  market:{updated:null,token:{label:'演示行情'},intel:[
-    {title:'演示情报',body:'运行 scripts/update_data.py 生成 data.json 后显示真实扫描结果。',date:'',tag:'演示'}]},
-  price_history:[]
-};
+/* 无 data.json 时不编造数字：全部显示暂无/采集中 */
+const DEMO={generated_at:null,sources:[],subscriptions:[],verify:{probed_at:null,routes:[]},
+  market:{updated:null,token:{},intel:[]},price_history:[],workers:{observed_at:null,workers:[]},
+  ledger:null,renewals:[],arena:null,share:null};
 let DATA=DEMO, IS_DEMO=true;
 
 function staleNote(iso){
@@ -424,19 +384,14 @@ async function loadData(){
 function render(){
   const banner=$('#dataBanner');
   if(IS_DEMO){
-    banner.innerHTML='<span class="dot warn"></span>当前为演示数据：未找到 data.json。运行 <b>python3 scripts/update_data.py</b> 生成后刷新。';
-    ['badgeVerify','badgeWool','badgeMarket'].forEach(id=>$('#'+id).textContent='演示');
-    $('#badgeQuota').textContent='演示';
+    banner.innerHTML='<span class="dot warn"></span>暂无本地数据：未找到 data.json。运行 <b>python3 scripts/update_data.py</b> 生成真实数据后刷新；在此之前各模块显示暂无，不用演示数字。';
+    ['badgeVerify','badgeWool','badgeMarket','badgeQuota','badgeWorkers','badgeLedger','badgeArena','badgeShare','badgeHero'].forEach(id=>{const e=$('#'+id);if(e)e.textContent='暂无数据'});
   }else{
     const src=(DATA.sources||[]).map(s=>s.name+(s.updated_at?' · '+s.updated_at:'')).join('；');
     banner.innerHTML='<span class="dot"></span>真实数据已接入：'+esc(src)+esc(staleNote(DATA.generated_at));
   }
-  renderHero(); renderQuota(); renderVerify(); renderWool(); renderMarket();
+  renderHero(); renderQuota(); renderVerify(); renderWorkers(); renderLedger(); renderWool(); renderMarket(); renderArena(); renderShare();
 }
-
-/* 今日省钱数字滚动（演示账本） */
-(function(){let v=0;const el=$('#savedNum'),el2=$('#saveToday');
- const t=setInterval(()=>{v+=7;if(v>=186){v=186;clearInterval(t)}el.textContent=v;el2.textContent=v},36)})();
 
 function verifiedRoutes(){return (DATA.verify?.routes||[]).filter(r=>r.status==='verified')}
 function bestSubscription(){
@@ -452,12 +407,15 @@ function recommendation(task){
       why:'指纹验真通过'+(r.latency_ms?'，延迟 '+(r.latency_ms/1000).toFixed(1)+' 秒':'')+'。'+esc(r.price_note||''),
       cost:'见路线标价',save:'验真优先于低价',until:'额度以订阅配置为准'};
   }
-  if(sub){
-    return {route:sub.name+' · 订阅直用',price:'',
-      why:'当前验真名单里没有已验真的便宜路线（未实测的不敢推荐），先用剩余量最高的订阅：'+esc(sub.name)+' 还剩 '+sub.pct_remaining+'%。',
-      cost:'已含订阅',save:'避免掺水比省钱重要',until:sub.reset_at?'重置 '+sub.reset_at:'重置时间未配置'};
+  const anySub=(DATA.subscriptions||[]).find(x=>!x.reset_at||Date.parse(x.reset_at)<=Date.now());
+  if(sub||anySub){
+    const u=sub||anySub;
+    return {route:u.name+' · 订阅直用',price:'',
+      why:'当前验真名单里没有已验真的便宜路线（未实测的不敢推荐），先用订阅直用：'+esc(u.name)
+        +(u.pct_remaining!=null?' 还剩 '+u.pct_remaining+'%':'，剩余百分比未知')+'。',
+      cost:'已含订阅',save:'避免掺水比省钱重要',until:u.reset_at?'重置 '+u.reset_at:'重置时间未配置'};
   }
-  return {route:'官方直连',price:'',why:'无验真路线、无订阅配置，先走官方兜底。',
+  return {route:'官方直连 / 等重置',price:'',why:'无已验真路线，订阅都在额度重置等待中，先走官方兜底或等最近重置。',
     cost:'官方价',save:'—',until:'—'};
 }
 function renderHero(){
@@ -467,9 +425,18 @@ function renderHero(){
   const routes=DATA.verify?.routes||[];
   const failed=routes.filter(x=>x.status==='failed').length;
   const unver=routes.filter(x=>x.status==='unverified').length;
-  $('#heroNote').innerHTML=IS_DEMO?'演示模式：以下数字为演示值。':
+  $('#heroNote').innerHTML=IS_DEMO?'暂无数据：生成 data.json 后显示真实统计。':
     '验真名单 <b>'+routes.length+' 条</b>：已验真 <b>'+verifiedRoutes().length+'</b>，实测失败 <b>'+failed+'</b>，未实测 <b>'+unver+'</b>（未实测绝不推荐）。';
-  $('#nowState').textContent=IS_DEMO?'演示模式':'自动驾驶开启中 · 按真实数据推荐';
+  $('#nowState').textContent=IS_DEMO?'暂无数据':'自动驾驶开启中 · 按真实数据推荐';
+  const codex=DATA.ledger?.codex;
+  if(codex&&codex.today_tokens!=null){
+    $('#heroLabel').textContent='今日 Codex 真实用量';
+    $('#savedNum').textContent=fmt(codex.today_tokens);
+    $('#heroUnit').textContent=' token';
+    const bh=$('#badgeHero'); if(bh)bh.textContent='真实记录 · '+esc(codex.today||codex.last_date||'');
+  }else{
+    $('#savedNum').textContent='—'; $('#heroUnit').textContent='';
+  }
 }
 
 /* 额度墙（手动配置） */
@@ -477,13 +444,13 @@ const CIRC=2*Math.PI*42;
 function renderQuota(){
   const subs=DATA.subscriptions||[];
   $('#quotaGrid').innerHTML=subs.map((q,i)=>{
-    const pct=q.pct_remaining??0, warn=pct<25;
+    const pct=q.pct_remaining, warn=pct!=null&&pct<25;
     return `<div class="qcell" id="qcard-${i}">
    <div class="ring"><svg width="96" height="96" viewBox="0 0 96 96">
      <circle class="track" cx="48" cy="48" r="42"/>
      <circle class="prog ${warn?'low':''}" id="ring-${i}" cx="48" cy="48" r="42"
        stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}"/>
-   </svg><div class="pct" id="pct-${i}">${pct}<small>%</small></div></div>
+   </svg><div class="pct" id="pct-${i}">${pct==null?'未知':pct+'<small>%</small>'}</div></div>
    <div class="name">${esc(q.name)}</div><div class="plan">${esc(q.plan||'')}</div>
    <div class="reset" ${q.reset_at?`data-reset-at="${esc(q.reset_at)}"`:''}>${q.reset_at?'计算中…':'重置时间未配置'}</div>
    <div class="burn ${warn?'warn':''}">${esc(q.note||(warn?'额度紧张，省着用':'够用，不用省'))}</div>
@@ -537,7 +504,7 @@ $('#dispatchBtn').addEventListener('click',()=>{
   steps.forEach((_,i)=>setTimeout(()=>scan.children[i].classList.add('done'),260*(i+1)));
   setTimeout(()=>{
     const r=recommendation(curTask);
-    res.innerHTML=`<div class="r-label">推荐路线${IS_DEMO?'（演示数据）':''}</div><div class="route">${esc(r.route)}</div>
+    res.innerHTML=`<div class="r-label">推荐路线${IS_DEMO?'（暂无数据）':''}</div><div class="route">${esc(r.route)}</div>
       <div class="why">${r.why}</div>
       <div class="meta">
         <div><div class="k">预计成本</div><div class="v">${esc(r.cost)}</div></div>
@@ -549,44 +516,45 @@ $('#dispatchBtn').addEventListener('click',()=>{
   },260*steps.length+420);
 });
 
-/* 工人状态（演示） */
-const workers=[
- {name:'代码工人',state:'在干',cls:'run',task:'正在写支付模块，已跑通 18/24 个测试',pct:72,meta:'已干 38 分钟 · 烧 4.2M token'},
- {name:'审查工人',state:'在干',cls:'run',task:'正在审代码工人的产出，挑出 2 处问题打回',pct:45,meta:'已干 16 分钟 · 烧 1.1M token'},
- {name:'视觉工人',state:'已自动补派',cls:'idle',task:'刚闲下来，已自动补派：做新版落地页视觉稿',pct:8,meta:'闲置 0 分钟 · 自动补派成功'},
- {name:'夜班工人',state:'额度中',cls:'limit',task:'额度重置后自动开跑，活已排队',pct:0,meta:'排队 3 单 · 睡醒看结果'},
-];
-$('#workerGrid').innerHTML=workers.map((w,i)=>`
+/* 工人状态（真实监督记录） */
+function renderWorkers(){
+  const ws=DATA.workers?.workers||[];
+  const badge=$('#badgeWorkers');
+  if(badge)badge.textContent=ws.length?('真实记录 · '+(DATA.workers.observed_at||'')):'暂无数据';
+  $('#workerGrid').innerHTML=ws.length?ws.map((w,i)=>`
  <div class="wcard">
-   <div class="wtop"><div class="wnum">${i+1}</div><div class="nm">${w.name}</div>
-   <span class="state ${w.cls}"><span class="dot ${w.cls==='run'?'':w.cls==='idle'?'warn':'gray'}"></span>${w.state}</span></div>
-   <div class="wtask">${w.task}</div>
-   <div class="bar-bg"><div class="bar-fill ${w.cls==='idle'?'orange':''}" id="wbar-${i}" style="width:0%"></div></div>
-   <div class="wmeta"><span>${w.meta}</span><span id="wpct-${i}">${w.pct}%</span></div>
- </div>`).join('');
-setTimeout(()=>workers.forEach((w,i)=>{$('#wbar-'+i).style.width=w.pct+'%'}),300);
-setInterval(()=>{workers.forEach((w,i)=>{if(w.cls==='run'&&w.pct<97){w.pct++;
-  $('#wbar-'+i).style.width=w.pct+'%';$('#wpct-'+i).textContent=w.pct+'%'}})},4000);
+   <div class="wtop"><div class="wnum">${i+1}</div><div class="nm">${esc(w.name)}</div>
+   <span class="state ${esc(w.cls)}"><span class="dot ${w.cls==='run'?'':w.cls==='idle'?'warn':'gray'}"></span>${esc(w.state)}</span></div>
+   <div class="wtask">${esc(w.task)}</div>
+   <div class="wmeta"><span>${esc(w.meta||'')}</span><span>${esc(DATA.workers.observed_at||'')}</span></div>
+ </div>`).join(''):'<div class="sec-sub">暂无工人状态数据。运行 update_data.py --workers &lt;监督记录&gt; 后显示。</div>';
+}
 
-/* 省钱账本（演示） */
-const projs=[['整合包',86,'8.6M tok'],['专车网站',54,'5.4M tok'],['中转运维',38,'3.8M tok'],['学校作业',22,'2.2M tok'],['社交运营',14,'1.4M tok']];
-$('#projBars').innerHTML=projs.map(p=>`
- <div class="proj"><div class="pn">${p[0]}</div>
- <div class="bar-bg"><div class="bar-fill" style="width:${p[1]}%"></div></div>
- <div class="pv">${p[2]}</div></div>`).join('');
-const subsDemo=[['Claude Max',92,'已回本 3.4 倍'],['Codex Pro',67,'还差 ¥66 回本'],['Cursor Pro',31,'只用 31%，考虑降档']];
-$('#subBars').innerHTML=subsDemo.map(p=>`
- <div class="proj"><div class="pn">${p[0]}</div>
- <div class="bar-bg"><div class="bar-fill ${p[1]<40?'orange':''}" style="width:${p[1]}%"></div></div>
- <div class="pv">${p[2]}</div></div>`).join('');
-const renews=[
- ['Kiro Pro 试用','演示','续费提醒接入配置后显示真实日期'],
- ['ChatGPT Business','演示','同上'],
- ['Cursor Pro','演示','同上'],
-];
-$('#renewRows').innerHTML=renews.map(r=>`
- <div class="row"><div class="main"><div class="t">${r[0]}</div><div class="s">${r[2]}</div></div>
- <div class="right"><div class="status mid">${r[1]}</div></div></div>`).join('');
+/* 用量账本（真实记录） */
+function renderLedger(){
+  const codex=DATA.ledger?.codex;
+  const badge=$('#badgeLedger');
+  if(badge)badge.textContent=codex?.last_date?('真实记录 · 至 '+codex.last_date):'暂无数据';
+  if(!codex){$('#projBars').innerHTML='<div class="sec-sub">暂无用量记录，采集中。</div>';}
+  else{
+    $('#saveToday').textContent=fmt(codex.today_tokens??0)+' token';
+    $('#ledgerTodaySub').textContent=(codex.today||'')+' · '+codex.today_runs+' 次运行记录';
+    $('#ledgerMonth').textContent=fmt(codex.month_tokens??0)+' token';
+    $('#ledgerMonthSub').textContent=codex.month_runs+' 次运行记录';
+    const days=codex.by_day||[],max=Math.max(1,...days.map(d=>d.tokens));
+    $('#projBars').innerHTML=days.map(d=>`
+ <div class="proj"><div class="pn">${esc(d.date.slice(5))}</div>
+ <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(d.tokens/max*100)}%"></div></div>
+ <div class="pv">${fmt(d.tokens)} tok · ${d.runs} 次</div></div>`).join('')
+      ||'<div class="sec-sub">暂无用量记录。</div>';
+    $('#savingsNote').textContent=DATA.ledger.note||'无逐 token 价格，不折算节省金额。';
+  }
+  const renews=DATA.renewals||[];
+  $('#renewRows').innerHTML=renews.length?renews.map(r=>`
+ <div class="row"><div class="main"><div class="t">${esc(r.name)}</div><div class="s">${esc(r.note||'')}</div></div>
+ <div class="right"><div class="status mid">${esc(r.date)}</div></div></div>`).join('')
+    :'<div class="sec-sub">暂无续费记录，在 config.json 的 renewals 里维护。</div>';
+}
 
 /* 羊毛雷达（真实情报） */
 function renderWool(){
@@ -609,10 +577,10 @@ function renderMarket(){
     +(acct.price?' · 成品号 '+acct.price:'');
   const cv=$('#priceChart'),ctx=cv.getContext('2d');
   ctx.clearRect(0,0,cv.width,cv.height);
-  const demoCurve=[.085,.082,.088,.079,.074,.071,.076,.068,.063,.059,.061,.054,.048,.041];
   const useReal=hist.length>=2;
-  const data=useReal?hist.map(p=>p.lowest_cny):demoCurve;
-  const alarm=useReal?10:.05;
+  const data=hist.map(p=>p.lowest_cny);
+  const alarm=10;
+  if(!useReal){$('#chartLegend').innerHTML='<span>暂无足够查价记录，采集中。</span>';const b=$('#badgeMarket');if(b)b.textContent='暂无数据';return;}
   const min=Math.min(...data,alarm)*.92, max=Math.max(...data)*1.06;
   const W=cv.width,H=cv.height,pad=84;
   const X=i=>pad+i/(data.length-1)*(W-pad*1.4);
@@ -620,7 +588,7 @@ function renderMarket(){
   ctx.strokeStyle='#E8E8ED';ctx.lineWidth=1;ctx.font='24px sans-serif';
   [min+(max-min)*.25,min+(max-min)*.6,max-(max-min)*.08].forEach(v=>{
     ctx.beginPath();ctx.moveTo(pad,Y(v));ctx.lineTo(W-pad*.4,Y(v));ctx.stroke();
-    ctx.fillStyle='#86868B';ctx.fillText(useReal?'¥'+v.toFixed(0):v.toFixed(2)+'x',4,Y(v)+8)});
+    ctx.fillStyle='#86868B';ctx.fillText('¥'+v.toFixed(0),4,Y(v)+8)});
   ctx.setLineDash([8,7]);ctx.strokeStyle='#F56300';ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(pad,Y(alarm));ctx.lineTo(W-pad*.4,Y(alarm));ctx.stroke();ctx.setLineDash([]);
   const grad=ctx.createLinearGradient(0,0,0,H);
@@ -632,32 +600,73 @@ function renderMarket(){
   data.forEach((v,i)=>{ctx.beginPath();ctx.arc(X(i),Y(v),6,0,7);ctx.fillStyle='#0071E3';ctx.fill()});
   const last=data[data.length-1];
   ctx.fillStyle='#1D1D1F';ctx.font='600 27px sans-serif';
-  ctx.fillText(useReal?'¥'+last.toFixed(2):last.toFixed(3)+'x',X(data.length-1)-130,Y(last)-26);
-  $('#chartLegend').innerHTML=useReal
-    ?'<span><span class="sw"></span>日抛最低价 <b>¥'+last.toFixed(2)+'</b>（'+esc(hist[hist.length-1].date)+'）</span>'
+  ctx.fillText('¥'+last.toFixed(2),X(data.length-1)-130,Y(last)-26);
+  $('#chartLegend').innerHTML=
+    '<span><span class="sw"></span>日抛最低价 <b>¥'+last.toFixed(2)+'</b>（'+esc(hist[hist.length-1].date)+'）</span>'
      +'<span><span class="sw alarm"></span>警戒线 <b>¥10</b>'+(last<=10?'，已跌破':'，未跌破')+'</span>'
-     +'<span>'+hist.length+' 个查价点</span>'
-    :'<span>演示曲线：生成 data.json 后显示真实查价走势</span>';
-  if(!useReal)$('#badgeMarket').textContent='演示';
+     +'<span>'+hist.length+' 个查价点</span>';
 }
 
-/* 模型擂台投票（演示） */
-let votesA=1204,votesB=872,voted=false;
-function renderVotes(){
- const t=votesA+votesB,pa=Math.round(votesA/t*100);
- $('#voteBarA').style.width=pa+'%';$('#voteBarB').style.width=(100-pa)+'%';
- $('#pctA').textContent=`A · ${pa}%（${fmt(votesA)} 票）`;
- $('#pctB').textContent=`B · ${100-pa}%（${fmt(votesB)} 票）`;
+/* 模型擂台（真实探针路线对比，投票只存本机） */
+function renderArena(){
+  const routes=DATA.arena?.routes||[];
+  const badge=$('#badgeArena');
+  if(badge)badge.textContent=routes.length?('真实探针 · '+(DATA.arena.probed_at||'')):'暂无数据';
+  const box=$('#arenaBox');
+  if(routes.length<2){box.innerHTML='<div class="sec-sub">暂无足够探针路线数据，采集中。</div>';return;}
+  const labels=['路线 A','路线 B'];
+  const saved=JSON.parse(localStorage.getItem('agentPilotVotes')||'{"a":0,"b":0,"voted":false}');
+  box.innerHTML='<div class="arena-q">两条真实探针路线，身份先隐藏。看延迟和标价投票，投完揭晓真实状态。票数只存这台设备。</div>'
+   +'<div class="arena">'+routes.map((r,i)=>`
+      <div class="fighter">
+        <div class="fn">${labels[i]} <span>· 身份隐藏</span></div>
+        <div class="sample">站点延迟 ${r.latency_ms?(r.latency_ms/1000).toFixed(1)+' 秒':'未知'}${r.site_status?' · HTTP '+r.site_status:''}<br>${esc(r.price_note||'无标价记录')}</div>
+        <button class="votebtn" data-vote="${i}" ${saved.voted?'disabled':''}>投 ${labels[i]} 更靠谱</button>
+      </div>`).join('')+'</div>'
+   +'<div class="votebar"><div class="a" id="voteBarA"></div><div class="b" id="voteBarB"></div></div>'
+   +'<div class="vote-pct"><span id="pctA"></span><span id="pctB"></span></div>'
+   +'<div class="reveal" id="arenaReveal"></div>';
+  const draw=()=>{
+    const t=saved.a+saved.b,pa=t?Math.round(saved.a/t*100):50;
+    $('#voteBarA').style.width=pa+'%';$('#voteBarB').style.width=(100-pa)+'%';
+    $('#pctA').textContent='A · '+pa+'%（本机 '+saved.a+' 票）';
+    $('#pctB').textContent='B · '+(100-pa)+'%（本机 '+saved.b+' 票）';
+    if(saved.voted){
+      const r=$('#arenaReveal');r.style.display='block';
+      r.innerHTML='揭晓：'+routes.map((x,i)=>'<b>'+labels[i]+' 是 '+esc(x.name)+'</b>（'+esc(x.verdict)+'）').join('；')+'。';
+    }
+  };
+  draw();
+  box.querySelectorAll('[data-vote]').forEach(btn=>btn.addEventListener('click',()=>{
+    if(saved.voted)return;
+    if(btn.dataset.vote==='0')saved.a++;else saved.b++;
+    saved.voted=true;
+    localStorage.setItem('agentPilotVotes',JSON.stringify(saved));
+    box.querySelectorAll('[data-vote]').forEach(b=>b.disabled=true);
+    draw();
+  }));
 }
-function vote(which){
- if(voted)return;voted=true;
- if(which==='A')votesA++;else votesB++;
- renderVotes();
- const r=$('#arenaReveal');r.style.display='block';
- r.innerHTML='揭晓：<b>A 是真模型路线，B 是掺水路线。</b>你的投票已计入真人实测排名。（演示）';
+
+/* 分享卡（当日真实数据生成） */
+function renderShare(){
+  const sh=DATA.share;
+  const badge=$('#badgeShare');
+  if(badge)badge.textContent=sh?'真实数据生成':'暂无数据';
+  if(!sh){$('#shareWrap').innerHTML='<div class="sec-sub">暂无数据，采集中。</div>';return;}
+  const cells=[];
+  cells.push([sh.verified+' 条','已验真路线']);
+  cells.push([sh.failed+' 条','实测失败已绕开']);
+  if(sh.workers_total)cells.push([sh.workers_running+'/'+sh.workers_total,'工人在干']);
+  if(sh.codex_today_tokens!=null)cells.push([fmt(sh.codex_today_tokens),'今日 Codex token']);
+  $('#shareWrap').innerHTML=`<div class="sharecard">
+      <div class="sc-brand">Agent Pilot <span>· 今日战报</span></div>
+      <div class="sc-label">验真名单（真实探针）</div>
+      <div class="sc-big">${sh.verified+sh.failed+sh.unverified}<span class="yen"> 条路线</span></div>
+      <div class="sc-line">永远不断 · 永远是真的 · 永远用最便宜的</div>
+      ${sh.market_label?'<div class="sc-line">'+esc(sh.market_label)+'</div>':''}
+      <div class="sc-grid">${cells.map(c=>'<div><div class="v">'+esc(c[0])+'</div><div class="k">'+esc(c[1])+'</div></div>').join('')}</div>
+    </div>`;
 }
-$('#voteA').addEventListener('click',()=>vote('A'));
-$('#voteB').addEventListener('click',()=>vote('B'));
 
 /* 自动故障转移模拟（用真实验真名单） */
 let failed=false;
@@ -672,7 +681,7 @@ $('#failBtn').addEventListener('click',()=>{
  const sub=bestSubscription();
  const target=good?good.name+' · 已验真':(sub?sub.name+' · 订阅直用':'官方直连');
  const lines=[
-  [`<span class="err">主路线额度烧完，接口返回限额错误（模拟）</span>`,350],
+  [`<span class="err">假设主路线额度烧完（决策演示，不切真实流量）</span>`,350],
   [`自动驾驶接管：查验真名单…`,900],
   [bad?esc(bad.name)+' 实测失败，已跳过':'无实测失败路线需跳过',1500],
   [good?`<span class="ok">已切到 ${esc(target)}，任务无感续跑</span>`
@@ -688,7 +697,7 @@ $('#failBtn').addEventListener('click',()=>{
    if(ring){ring.style.stroke='#D70015';ring.style.strokeDashoffset=CIRC;
      $('#pct-0').innerHTML='0<small>%</small>';$('#qcard-0').classList.add('dead');}
    $('#nowRoute').textContent=target;
-   btn.disabled=false;btn.textContent='恢复演示（刷新）';
+   btn.disabled=false;btn.textContent='恢复（刷新）';
  },500);
 });
 
